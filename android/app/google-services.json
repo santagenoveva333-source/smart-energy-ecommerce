@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "353931184477",
+    "project_id": "smart-energy-py",
+    "storage_bucket": "smart-energy-py.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:353931184477:android:0a7e3fa8e5aaf4c0ddc0b4",
+        "android_client_info": {
+          "package_name": "com.example.smart_energy_ecommerce"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsaJrIWJpWFONn3NnrV6lfyzf5vDU_bpo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

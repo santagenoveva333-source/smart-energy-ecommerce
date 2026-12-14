@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"smart-energy-py","appId":"1:353931184477:android:0a7e3fa8e5aaf4c0ddc0b4","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"smart-energy-py","configurations":{"android":"1:353931184477:android:0a7e3fa8e5aaf4c0ddc0b4","web":"1:353931184477:web:ed9a04d7b7451131ddc0b4"}}}}}}
