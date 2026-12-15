@@ -41,6 +41,8 @@ dependencies:
   provider: ^6.1.6
   go_router: ^18.2.0
   intl: ^0.20.3
+  image_picker: ^1.2.4
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +65,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/catalogo_smart_energy.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

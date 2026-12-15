@@ -4,6 +4,91 @@ String formatearGs(int monto) {
   return 'Gs. ${str.replaceAllMapped(reg, (m) => '${m[1]}.')}';
 }
 
+int calcularPrecioGsDesdeUsd(
+  double precioUsd,
+  int cotizacionUsd,
+  double margenPorcentaje,
+) {
+  final bruto = precioUsd * (1.0 + (margenPorcentaje / 100.0)) * cotizacionUsd;
+  final redondeado = ((bruto / 1000.0).round()) * 1000;
+  return redondeado < 5000 ? 5000 : redondeado;
+}
+
+const List<String> ordenCategoriasPrioridad = [
+  'Celulares',
+  'Audio y Parlantes',
+  'Notebooks y PCs',
+  'Tablets',
+  'Relojes y Wearables',
+  'Consolas y Gaming',
+  'Hardware PC',
+  'Periféricos',
+  'Monitores y TV',
+  'Drones y Cámaras',
+  'Accesorios y Energía',
+  'Almacenamiento',
+  'Redes y WiFi',
+  'Hogar y Movilidad',
+  'Impresión y 3D',
+  'Perfumería',
+  'Cosmética y Cuidado',
+  'Otros',
+];
+
+const List<String> marcasDestacadasOrden = [
+  'APPLE',
+  'XIAOMI',
+  'SAMSUNG',
+  'JBL',
+  'SONY',
+  'NINTENDO',
+  'MOTOROLA',
+  'REDRAGON',
+  'CORSAIR',
+  'ASUS',
+  'DJI',
+  'GARMIN',
+  'TP-LINK',
+  'HP',
+  'LOGITECH',
+  'RAZER',
+  'CREALITY',
+  'KINGSTON',
+  'SANDISK',
+  'LATTAFA',
+  'MAISON ALHAMBRA',
+  'ARMAF',
+];
+
+class ConfigTienda {
+  final int cotizacionUsd;
+  final double margenPorcentaje;
+  final List<String> categoriasOcultas;
+
+  const ConfigTienda({
+    this.cotizacionUsd = 7800,
+    this.margenPorcentaje = 20.0,
+    this.categoriasOcultas = const [],
+  });
+
+  factory ConfigTienda.fromMap(Map<String, dynamic>? data) {
+    if (data == null) return const ConfigTienda();
+    return ConfigTienda(
+      cotizacionUsd: (data['cotizacion_usd'] as num?)?.toInt() ?? 7800,
+      margenPorcentaje:
+          (data['margen_porcentaje'] as num?)?.toDouble() ?? 20.0,
+      categoriasOcultas:
+          List<String>.from(data['categorias_ocultas'] ?? const []),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+        'cotizacion_usd': cotizacionUsd,
+        'margen_porcentaje': margenPorcentaje,
+        'categorias_ocultas': categoriasOcultas,
+      };
+}
+
 class VarianteProducto {
   final String color;
   final String capacidad;
@@ -14,6 +99,18 @@ class VarianteProducto {
     required this.capacidad,
     required this.stock,
   });
+
+  VarianteProducto copyWith({
+    String? color,
+    String? capacidad,
+    int? stock,
+  }) {
+    return VarianteProducto(
+      color: color ?? this.color,
+      capacidad: capacidad ?? this.capacidad,
+      stock: stock ?? this.stock,
+    );
+  }
 
   factory VarianteProducto.fromMap(Map<String, dynamic> map) {
     return VarianteProducto(
@@ -32,54 +129,126 @@ class VarianteProducto {
 
 class ProductoModel {
   final String id;
+  final String codigo;
   final String nombre;
+  final String marca;
   final String categoria;
   final String condicion;
   final int precioGs;
+  final double? precioUsd;
   final int? precioAnteriorGs;
   final String imagenUrl;
   final String descripcion;
   final List<VarianteProducto> variantes;
   final bool activo;
+  final bool esCatalogoBase;
 
   ProductoModel({
     required this.id,
+    this.codigo = '',
     required this.nombre,
+    this.marca = 'SMART ENERGY',
     required this.categoria,
     required this.condicion,
     required this.precioGs,
+    this.precioUsd,
     this.precioAnteriorGs,
     required this.imagenUrl,
     this.descripcion = '',
     required this.variantes,
     this.activo = true,
+    this.esCatalogoBase = false,
   });
 
   int get stockTotal => variantes.fold(0, (sum, v) => sum + v.stock);
+
+  int precioFinalGs(ConfigTienda config) {
+    if (esCatalogoBase && precioUsd != null && precioUsd! > 0) {
+      return calcularPrecioGsDesdeUsd(
+        precioUsd!,
+        config.cotizacionUsd,
+        config.margenPorcentaje,
+      );
+    }
+    return precioGs;
+  }
+
+  ProductoModel conPrecioCalculado(ConfigTienda config) {
+    if (!esCatalogoBase) return this;
+    return ProductoModel(
+      id: id,
+      codigo: codigo,
+      nombre: nombre,
+      marca: marca,
+      categoria: categoria,
+      condicion: condicion,
+      precioGs: precioFinalGs(config),
+      precioUsd: precioUsd,
+      precioAnteriorGs: precioAnteriorGs,
+      imagenUrl: imagenUrl,
+      descripcion: descripcion,
+      variantes: variantes,
+      activo: activo,
+      esCatalogoBase: esCatalogoBase,
+    );
+  }
+
+  factory ProductoModel.fromCatalogoJson(Map<String, dynamic> data) {
+    final cod = (data['id'] ?? '').toString();
+    final usd = (data['p'] as num?)?.toDouble() ?? 0.0;
+    return ProductoModel(
+      id: 'cat_$cod',
+      codigo: cod,
+      nombre: (data['n'] ?? '').toString(),
+      marca: (data['m'] ?? 'OTRAS MARCAS').toString(),
+      categoria: (data['c'] ?? 'Otros').toString(),
+      condicion: (data['k'] ?? 'Nuevo').toString(),
+      precioGs: calcularPrecioGsDesdeUsd(usd, 7800, 20.0),
+      precioUsd: usd,
+      imagenUrl: (data['u'] ?? '').toString(),
+      descripcion: 'Código #$cod • Disponible para envío a todo el país.',
+      variantes: [
+        VarianteProducto(color: 'Estándar', capacidad: 'Original', stock: 10),
+      ],
+      activo: true,
+      esCatalogoBase: true,
+    );
+  }
 
   factory ProductoModel.fromFirestore(String id, Map<String, dynamic> data) {
     final rawVariantes = (data['variantes'] as List<dynamic>? ?? []);
     return ProductoModel(
       id: id,
+      codigo: (data['codigo'] ?? id.substring(0, id.length > 6 ? 6 : id.length))
+          .toString(),
       nombre: data['nombre'] ?? '',
-      categoria: data['categoria'] ?? 'Accesorios',
+      marca: (data['marca'] ?? 'SMART ENERGY').toString().toUpperCase(),
+      categoria: data['categoria'] ?? 'Accesorios y Energía',
       condicion: data['condicion'] ?? 'Nuevo',
       precioGs: (data['precio_gs'] ?? 0) as int,
+      precioUsd: (data['precio_usd'] as num?)?.toDouble(),
       precioAnteriorGs: data['precio_anterior_gs'] as int?,
       imagenUrl: data['imagen_url'] ?? '',
       descripcion: data['descripcion'] ?? '',
-      variantes: rawVariantes
-          .map((v) => VarianteProducto.fromMap(Map<String, dynamic>.from(v)))
-          .toList(),
+      variantes: rawVariantes.isNotEmpty
+          ? rawVariantes
+              .map(
+                  (v) => VarianteProducto.fromMap(Map<String, dynamic>.from(v)))
+              .toList()
+          : [VarianteProducto(color: 'Único', capacidad: 'Estándar', stock: 5)],
       activo: data['activo'] ?? true,
+      esCatalogoBase: false,
     );
   }
 
   Map<String, dynamic> toMap() => {
+        'codigo': codigo,
         'nombre': nombre,
+        'marca': marca.toUpperCase(),
         'categoria': categoria,
         'condicion': condicion,
         'precio_gs': precioGs,
+        'precio_usd': precioUsd,
         'precio_anterior_gs': precioAnteriorGs,
         'imagen_url': imagenUrl,
         'descripcion': descripcion,
