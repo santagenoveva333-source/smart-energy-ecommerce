@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/producto_model.dart';
 import '../services/tienda_service.dart';
+import '../theme/smart_energy_theme.dart';
 import '../widgets/producto_imagen.dart';
 
 class AdminScreen extends StatefulWidget {
@@ -32,10 +33,27 @@ class _AdminScreenState extends State<AdminScreen> {
         return DefaultTabController(
           length: 3,
           child: Scaffold(
+            backgroundColor: SmartEnergyColors.bgDark,
             appBar: AppBar(
-              backgroundColor: const Color(0xFF0F172A),
-              foregroundColor: Colors.white,
-              title: const Text('Admin Smart Energy'),
+              backgroundColor: SmartEnergyColors.surface,
+              foregroundColor: SmartEnergyColors.silver,
+              title: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.asset(
+                      'assets/brand/smart_energy_icon.png',
+                      width: 28,
+                      height: 28,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(Icons.bolt,
+                          color: SmartEnergyColors.electricBlue),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text('Admin Smart Energy'),
+                ],
+              ),
               actions: [
                 IconButton(
                   tooltip: 'Ver Tienda',
@@ -50,11 +68,11 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
               ],
               bottom: const TabBar(
-                labelColor: Color(0xFF00E676),
-                unselectedLabelColor: Colors.white70,
-                indicatorColor: Color(0xFF00E676),
+                labelColor: SmartEnergyColors.cyanGlow,
+                unselectedLabelColor: SmartEnergyColors.steel,
+                indicatorColor: SmartEnergyColors.electricBlue,
                 tabs: [
-                  Tab(icon: Icon(Icons.tune), text: 'Precios y Cats.'),
+                  Tab(icon: Icon(Icons.tune), text: 'Precios USD y Cats.'),
                   Tab(icon: Icon(Icons.inventory), text: 'Propios'),
                   Tab(icon: Icon(Icons.receipt_long), text: 'Pedidos'),
                 ],
@@ -75,22 +93,33 @@ class _AdminScreenState extends State<AdminScreen> {
 
   Widget _pantallaLogin() {
     return Scaffold(
+      backgroundColor: SmartEnergyColors.bgDark,
       appBar: AppBar(title: const Text('Acceso Administrador')),
       body: Center(
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 400),
+          constraints: const BoxConstraints(maxWidth: 420),
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_outline,
-                  size: 54, color: Color(0xFF0F172A)),
-              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(
+                  'assets/brand/smart_energy_logo.jpg',
+                  height: 150,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.bolt,
+                    size: 64,
+                    color: SmartEnergyColors.electricBlue,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
               TextField(
                 controller: _emailCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Correo administrador',
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -99,19 +128,28 @@ class _AdminScreenState extends State<AdminScreen> {
                 obscureText: true,
                 decoration: const InputDecoration(
                   labelText: 'Contraseña',
-                  border: OutlineInputBorder(),
                 ),
               ),
               if (_errorLogin != null) ...[
                 const SizedBox(height: 10),
-                Text(_errorLogin!, style: const TextStyle(color: Colors.red)),
+                Text(_errorLogin!, style: const TextStyle(color: Colors.redAccent)),
               ],
               const SizedBox(height: 16),
-              SizedBox(
+              Container(
                 width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      SmartEnergyColors.cobalt,
+                      SmartEnergyColors.electricBlue,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F172A),
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
@@ -135,7 +173,10 @@ class _AdminScreenState extends State<AdminScreen> {
                             if (mounted) setState(() => _cargando = false);
                           }
                         },
-                  child: const Text('Ingresar al Panel'),
+                  child: const Text(
+                    'Ingresar al Panel',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
@@ -154,8 +195,8 @@ class _AdminScreenState extends State<AdminScreen> {
             children: [
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00C853),
-                  foregroundColor: Colors.black,
+                  backgroundColor: SmartEnergyColors.electricBlue,
+                  foregroundColor: Colors.white,
                 ),
                 onPressed: () => _dialogoProducto(context),
                 icon: const Icon(Icons.add),
@@ -167,8 +208,8 @@ class _AdminScreenState extends State<AdminScreen> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 14),
           child: Text(
-            'Los 9.230 productos del Excel ya están activos en el catálogo. Acá podés sumar productos destacados propios con fotos reales y variantes.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            'Los 9.230 productos del Excel ya están activos con precios en Dólares. Acá podés sumar productos destacados propios con fotos reales y variantes.',
+            style: TextStyle(fontSize: 12, color: SmartEnergyColors.steel),
           ),
         ),
         const SizedBox(height: 8),
@@ -179,7 +220,10 @@ class _AdminScreenState extends State<AdminScreen> {
               final productos = snapshot.data ?? [];
               if (productos.isEmpty) {
                 return const Center(
-                  child: Text('No cargaste productos propios todavía.'),
+                  child: Text(
+                    'No cargaste productos propios todavía.',
+                    style: TextStyle(color: SmartEnergyColors.steel),
+                  ),
                 );
               }
               return ListView.separated(
@@ -192,32 +236,38 @@ class _AdminScreenState extends State<AdminScreen> {
                     child: ListTile(
                       leading: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: SizedBox(
+                        child: Container(
                           width: 54,
                           height: 54,
+                          color: Colors.white,
                           child: ProductoImagen(url: p.imagenUrl),
                         ),
                       ),
                       title: Text(
                         '${p.nombre} (${p.condicion})',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: SmartEnergyColors.silver),
                       ),
                       subtitle: Text(
-                          '${p.marca} • ${p.categoria} • ${formatearGs(p.precioGs)} • Stock: ${p.stockTotal}'),
+                        '${p.marca} • ${p.categoria} • ${formatearUsd(p.precioUsd)} • Stock: ${p.stockTotal}',
+                        style:
+                            const TextStyle(color: SmartEnergyColors.cyanGlow),
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             tooltip: 'Editar producto',
                             icon: const Icon(Icons.edit_outlined,
-                                color: Color(0xFF0F172A)),
+                                color: SmartEnergyColors.cyanGlow),
                             onPressed: () =>
                                 _dialogoProducto(context, productoExistente: p),
                           ),
                           IconButton(
                             tooltip: 'Eliminar producto',
                             icon: const Icon(Icons.delete_outline,
-                                color: Colors.red),
+                                color: Colors.redAccent),
                             onPressed: () => _confirmarEliminar(context, p),
                           ),
                         ],
@@ -270,7 +320,12 @@ class _AdminScreenState extends State<AdminScreen> {
         }
         final docs = snapshot.data!.docs;
         if (docs.isEmpty) {
-          return const Center(child: Text('Aún no hay pedidos recibidos.'));
+          return const Center(
+            child: Text(
+              'Aún no hay pedidos recibidos.',
+              style: TextStyle(color: SmartEnergyColors.steel),
+            ),
+          );
         }
         return ListView.builder(
           padding: const EdgeInsets.all(12),
@@ -280,8 +335,13 @@ class _AdminScreenState extends State<AdminScreen> {
             final data = doc.data();
             final cliente = Map<String, dynamic>.from(data['cliente'] ?? {});
             final items = List<dynamic>.from(data['items'] ?? []);
-            final total = (data['total_gs'] ?? 0) as int;
+            final totalUsd = (data['total_usd'] as num?)?.toDouble();
+            final totalGs = (data['total_gs'] as num?)?.toInt() ?? 0;
             final estadoPedido = data['estado_pedido'] ?? 'nuevo';
+
+            final textoTotal = totalUsd != null
+                ? '${formatearUsd(totalUsd)} (Ref. ${formatearGs(totalGs)})'
+                : formatearGs(totalGs);
 
             return Card(
               child: Padding(
@@ -295,32 +355,50 @@ class _AdminScreenState extends State<AdminScreen> {
                         Text(
                           cliente['nombre'] ?? 'Cliente',
                           style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: SmartEnergyColors.silver),
                         ),
-                        Chip(label: Text(estadoPedido.toUpperCase())),
+                        Chip(
+                          backgroundColor: SmartEnergyColors.surfaceElevated,
+                          label: Text(
+                            estadoPedido.toUpperCase(),
+                            style: const TextStyle(
+                                color: SmartEnergyColors.cyanGlow,
+                                fontSize: 11),
+                          ),
+                        ),
                       ],
                     ),
-                    Text('WhatsApp: ${cliente['telefono'] ?? '-'}'),
-                    Text('Entrega: ${data['tipo_entrega'] ?? '-'}'),
-                    Text('Dirección: ${cliente['direccion'] ?? '-'}'),
-                    const Divider(),
+                    Text('WhatsApp: ${cliente['telefono'] ?? '-'}',
+                        style: const TextStyle(color: SmartEnergyColors.steel)),
+                    Text('Entrega: ${data['tipo_entrega'] ?? '-'}',
+                        style: const TextStyle(color: SmartEnergyColors.steel)),
+                    Text('Dirección: ${cliente['direccion'] ?? '-'}',
+                        style: const TextStyle(color: SmartEnergyColors.steel)),
+                    const Divider(color: SmartEnergyColors.border),
                     ...items.map((it) {
                       final m = Map<String, dynamic>.from(it);
                       return Text(
                         '• ${m['cantidad']}x ${m['nombre']} (${m['marca'] ?? ''})',
-                        style: const TextStyle(fontSize: 13),
+                        style: const TextStyle(
+                            fontSize: 13, color: SmartEnergyColors.silver),
                       );
                     }),
                     const SizedBox(height: 6),
                     Text(
-                      'Total: ${formatearGs(total)} (Pago: ${data['estado_pago']})',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      'Total: $textoTotal (Pago: ${data['estado_pago']})',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: SmartEnergyColors.cyanGlow),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       children: ['nuevo', 'confirmado', 'enviado', 'entregado']
                           .map((est) => ActionChip(
+                                backgroundColor:
+                                    SmartEnergyColors.surfaceElevated,
                                 label: Text(est),
                                 onPressed: () =>
                                     _service.actualizarEstadoPedido(doc.id, est),
@@ -346,11 +424,11 @@ class _AdminScreenState extends State<AdminScreen> {
         TextEditingController(text: productoExistente?.marca ?? 'APPLE');
     final precioCtrl = TextEditingController(
         text: productoExistente != null
-            ? '${productoExistente.precioGs}'
+            ? productoExistente.precioUsd.toStringAsFixed(2)
             : '');
     final precioAntCtrl = TextEditingController(
-        text: productoExistente?.precioAnteriorGs != null
-            ? '${productoExistente!.precioAnteriorGs}'
+        text: productoExistente?.precioAnteriorUsd != null
+            ? productoExistente!.precioAnteriorUsd!.toStringAsFixed(2)
             : '');
     final descCtrl =
         TextEditingController(text: productoExistente?.descripcion ?? '');
@@ -391,23 +469,27 @@ class _AdminScreenState extends State<AdminScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                      color: SmartEnergyColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade300),
+                      border: Border.all(color: SmartEnergyColors.border),
                     ),
                     child: Column(
                       children: [
                         if (imagenCtrl.text.trim().isNotEmpty)
-                          SizedBox(
+                          Container(
                             height: 130,
                             width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                             child: ProductoImagen(url: imagenCtrl.text.trim()),
                           )
                         else
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
                             child: Icon(Icons.add_photo_alternate_outlined,
-                                size: 40, color: Colors.grey),
+                                size: 40, color: SmartEnergyColors.steel),
                           ),
                         const SizedBox(height: 8),
                         if (subiendoFoto)
@@ -415,7 +497,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         else
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0F172A),
+                              backgroundColor: SmartEnergyColors.electricBlue,
                               foregroundColor: Colors.white,
                             ),
                             onPressed: () async {
@@ -451,7 +533,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           const SizedBox(height: 6),
                           Text(errorFoto!,
                               style: const TextStyle(
-                                  color: Colors.red, fontSize: 12)),
+                                  color: Colors.redAccent, fontSize: 12)),
                         ],
                         const SizedBox(height: 8),
                         TextField(
@@ -460,7 +542,6 @@ class _AdminScreenState extends State<AdminScreen> {
                           decoration: const InputDecoration(
                             labelText: 'O pegar URL de imagen',
                             isDense: true,
-                            border: OutlineInputBorder(),
                           ),
                         ),
                       ],
@@ -471,7 +552,6 @@ class _AdminScreenState extends State<AdminScreen> {
                     controller: nombreCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Nombre del producto *',
-                      border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -482,7 +562,6 @@ class _AdminScreenState extends State<AdminScreen> {
                           controller: marcaCtrl,
                           decoration: const InputDecoration(
                             labelText: 'Marca *',
-                            border: OutlineInputBorder(),
                           ),
                         ),
                       ),
@@ -491,13 +570,13 @@ class _AdminScreenState extends State<AdminScreen> {
                         child: InputDecorator(
                           decoration: const InputDecoration(
                             labelText: 'Condición',
-                            border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 4),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
                               value: condicion,
+                              dropdownColor: SmartEnergyColors.surfaceElevated,
                               isExpanded: true,
                               items: ['Nuevo', 'Acondicionado']
                                   .map((c) => DropdownMenuItem(
@@ -515,13 +594,13 @@ class _AdminScreenState extends State<AdminScreen> {
                   InputDecorator(
                     decoration: const InputDecoration(
                       labelText: 'Categoría',
-                      border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: categoria,
+                        dropdownColor: SmartEnergyColors.surfaceElevated,
                         isExpanded: true,
                         items: ordenCategoriasPrioridad
                             .map((c) =>
@@ -537,10 +616,10 @@ class _AdminScreenState extends State<AdminScreen> {
                       Expanded(
                         child: TextField(
                           controller: precioCtrl,
-                          keyboardType: TextInputType.number,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
                           decoration: const InputDecoration(
-                            labelText: 'Precio Gs. *',
-                            border: OutlineInputBorder(),
+                            labelText: 'Precio US\$ * (ej. 850.00)',
                           ),
                         ),
                       ),
@@ -548,10 +627,10 @@ class _AdminScreenState extends State<AdminScreen> {
                       Expanded(
                         child: TextField(
                           controller: precioAntCtrl,
-                          keyboardType: TextInputType.number,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
                           decoration: const InputDecoration(
-                            labelText: 'Precio antes',
-                            border: OutlineInputBorder(),
+                            labelText: 'Antes US\$ (opc.)',
                           ),
                         ),
                       ),
@@ -563,16 +642,16 @@ class _AdminScreenState extends State<AdminScreen> {
                     maxLines: 2,
                     decoration: const InputDecoration(
                       labelText: 'Descripción corta',
-                      border: OutlineInputBorder(),
                     ),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Visible en la tienda'),
                     value: activo,
+                    activeTrackColor: SmartEnergyColors.electricBlue,
                     onChanged: (v) => setDialogState(() => activo = v),
                   ),
-                  const Divider(),
+                  const Divider(color: SmartEnergyColors.border),
                   const Text('Variantes (Color, Capacidad, Stock)',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
@@ -589,7 +668,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           Text('Stock: ${v.stock}'),
                           IconButton(
                             icon: const Icon(Icons.close,
-                                color: Colors.red, size: 18),
+                                color: Colors.redAccent, size: 18),
                             onPressed: () =>
                                 setDialogState(() => variantes.removeAt(idx)),
                           ),
@@ -604,9 +683,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         child: TextField(
                           controller: colorCtrl,
                           decoration: const InputDecoration(
-                              labelText: 'Color',
-                              isDense: true,
-                              border: OutlineInputBorder()),
+                              labelText: 'Color', isDense: true),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -615,9 +692,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         child: TextField(
                           controller: capacidadCtrl,
                           decoration: const InputDecoration(
-                              labelText: 'Capacidad',
-                              isDense: true,
-                              border: OutlineInputBorder()),
+                              labelText: 'Capacidad', isDense: true),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -627,16 +702,14 @@ class _AdminScreenState extends State<AdminScreen> {
                           controller: stockCtrl,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                              labelText: 'Stock',
-                              isDense: true,
-                              border: OutlineInputBorder()),
+                              labelText: 'Stock', isDense: true),
                         ),
                       ),
                       const SizedBox(width: 4),
                       IconButton.filled(
                         style: IconButton.styleFrom(
-                          backgroundColor: const Color(0xFF00C853),
-                          foregroundColor: Colors.black,
+                          backgroundColor: SmartEnergyColors.electricBlue,
+                          foregroundColor: Colors.white,
                         ),
                         onPressed: () {
                           setDialogState(() {
@@ -666,13 +739,15 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00C853),
-                foregroundColor: Colors.black,
+                backgroundColor: SmartEnergyColors.electricBlue,
+                foregroundColor: Colors.white,
               ),
               onPressed: guardando
                   ? null
                   : () async {
-                      final precio = int.tryParse(precioCtrl.text.trim()) ?? 0;
+                      final precio = double.tryParse(
+                              precioCtrl.text.trim().replaceAll(',', '.')) ??
+                          0.0;
                       if (nombreCtrl.text.trim().isEmpty || precio <= 0) return;
 
                       if (variantes.isEmpty) {
@@ -688,7 +763,8 @@ class _AdminScreenState extends State<AdminScreen> {
                       }
 
                       setDialogState(() => guardando = true);
-                      final precioAnt = int.tryParse(precioAntCtrl.text.trim());
+                      final precioAnt = double.tryParse(
+                          precioAntCtrl.text.trim().replaceAll(',', '.'));
                       final prod = ProductoModel(
                         id: productoExistente?.id ?? '',
                         nombre: nombreCtrl.text.trim(),
@@ -697,8 +773,8 @@ class _AdminScreenState extends State<AdminScreen> {
                             : marcaCtrl.text.trim().toUpperCase(),
                         categoria: categoria,
                         condicion: condicion,
-                        precioGs: precio,
-                        precioAnteriorGs:
+                        precioUsd: precio,
+                        precioAnteriorUsd:
                             (precioAnt != null && precioAnt > 0)
                                 ? precioAnt
                                 : null,
@@ -730,16 +806,16 @@ class _TabConfigPrecios extends StatefulWidget {
 }
 
 class _TabConfigPreciosState extends State<_TabConfigPrecios> {
-  final _cotizacionCtrl = TextEditingController();
   final _margenCtrl = TextEditingController();
+  final _cotizacionCtrl = TextEditingController();
   Set<String> _ocultas = {};
   bool _inicializado = false;
   bool _guardando = false;
 
   @override
   void dispose() {
-    _cotizacionCtrl.dispose();
     _margenCtrl.dispose();
+    _cotizacionCtrl.dispose();
     super.dispose();
   }
 
@@ -749,16 +825,20 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
       stream: widget.service.streamConfigTienda(),
       builder: (context, snapshot) {
         final cfg = snapshot.data ?? const ConfigTienda();
-        if (!_inicializado && snapshot.connectionState != ConnectionState.waiting) {
-          _cotizacionCtrl.text = '${cfg.cotizacionUsd}';
+        if (!_inicializado &&
+            snapshot.connectionState != ConnectionState.waiting) {
           _margenCtrl.text = cfg.margenPorcentaje.toStringAsFixed(0);
+          _cotizacionCtrl.text = '${cfg.cotizacionUsd}';
           _ocultas = cfg.categoriasOcultas.toSet();
           _inicializado = true;
         }
 
-        final cotizActual = int.tryParse(_cotizacionCtrl.text.trim()) ?? cfg.cotizacionUsd;
-        final margenActual = double.tryParse(_margenCtrl.text.trim()) ?? cfg.margenPorcentaje;
-        final ejemplo100 = calcularPrecioGsDesdeUsd(100, cotizActual, margenActual);
+        final margenActual = double.tryParse(_margenCtrl.text.trim()) ??
+            cfg.margenPorcentaje;
+        final cotizActual =
+            int.tryParse(_cotizacionCtrl.text.trim()) ?? cfg.cotizacionUsd;
+        final ejemploUsd = calcularPrecioUsdConMargen(100.0, margenActual);
+        final ejemploGs = convertirUsdAGs(ejemploUsd, cotizActual);
 
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -770,30 +850,22 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Precios del Catálogo (9.230 productos)',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      'Precios en Dólares (9.230 productos)',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: SmartEnergyColors.silver,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Cambiá la cotización del dólar o tu margen y los precios de toda la tienda se actualizan al instante.',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                      'Poné 0% si querés mostrar exactamente el precio base del Excel en USD, o sumá un margen (%) que se aplica en vivo a toda la tienda.',
+                      style: TextStyle(
+                          fontSize: 12, color: SmartEnergyColors.steel),
                     ),
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _cotizacionCtrl,
-                            keyboardType: TextInputType.number,
-                            onChanged: (_) => setState(() {}),
-                            decoration: const InputDecoration(
-                              labelText: 'Cotización USD (Gs.)',
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
                             controller: _margenCtrl,
@@ -801,7 +873,17 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
                             onChanged: (_) => setState(() {}),
                             decoration: const InputDecoration(
                               labelText: 'Margen ganancia (%)',
-                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: _cotizacionCtrl,
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => setState(() {}),
+                            decoration: const InputDecoration(
+                              labelText: 'Ref. Dólar en Gs. (Pagopar)',
                             ),
                           ),
                         ),
@@ -809,21 +891,26 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F5E9),
-                        borderRadius: BorderRadius.circular(8),
+                        color: SmartEnergyColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                            color: SmartEnergyColors.electricBlue
+                                .withValues(alpha: 0.5)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calculate_outlined,
-                              color: Color(0xFF00A152)),
+                          const Icon(Icons.attach_money,
+                              color: SmartEnergyColors.cyanGlow),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Ejemplo: producto de US\$ 100 → se vende a ${formatearGs(ejemplo100)}',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold),
+                              'Ejemplo: costo US\$ 100.00 → se vende a ${formatearUsd(ejemploUsd)} (Ref. ${formatearGs(ejemploGs)})',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: SmartEnergyColors.silver,
+                              ),
                             ),
                           ),
                         ],
@@ -842,13 +929,17 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
                   children: [
                     const Text(
                       'Categorías visibles en la tienda',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: SmartEnergyColors.silver,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     const Text(
                       'Desactivá cualquier rubro que no quieras mostrar hoy (por ejemplo Perfumería o Cosmética).',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                      style: TextStyle(
+                          fontSize: 12, color: SmartEnergyColors.steel),
                     ),
                     const SizedBox(height: 8),
                     ...ordenCategoriasPrioridad.map((cat) {
@@ -857,7 +948,7 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
                         dense: true,
                         title: Text(cat),
                         value: visible,
-                        activeTrackColor: const Color(0xFF00C853),
+                        activeTrackColor: SmartEnergyColors.electricBlue,
                         onChanged: (v) {
                           setState(() {
                             if (v) {
@@ -874,12 +965,22 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
               ),
             ),
             const SizedBox(height: 16),
-            SizedBox(
+            Container(
               width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    SmartEnergyColors.cobalt,
+                    SmartEnergyColors.electricBlue,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00C853),
-                  foregroundColor: Colors.black,
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 onPressed: _guardando
@@ -898,7 +999,7 @@ class _TabConfigPreciosState extends State<_TabConfigPrecios> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                                'Configuración guardada y aplicada en toda la tienda'),
+                                'Precios en USD y categorías guardados en vivo'),
                           ),
                         );
                       },

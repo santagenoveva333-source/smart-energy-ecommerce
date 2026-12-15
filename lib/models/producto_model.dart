@@ -1,17 +1,31 @@
+String formatearUsd(double monto) {
+  final fixed = monto.toStringAsFixed(2);
+  final parts = fixed.split('.');
+  final intPart = parts[0];
+  final decPart = parts[1];
+  final reg = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
+  final conMiles = intPart.replaceAllMapped(reg, (m) => '${m[1]},');
+  return 'US\$ $conMiles.$decPart';
+}
+
 String formatearGs(int monto) {
   final str = monto.toString();
   final reg = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
   return 'Gs. ${str.replaceAllMapped(reg, (m) => '${m[1]}.')}';
 }
 
-int calcularPrecioGsDesdeUsd(
-  double precioUsd,
-  int cotizacionUsd,
+double calcularPrecioUsdConMargen(
+  double precioBaseUsd,
   double margenPorcentaje,
 ) {
-  final bruto = precioUsd * (1.0 + (margenPorcentaje / 100.0)) * cotizacionUsd;
+  final total = precioBaseUsd * (1.0 + (margenPorcentaje / 100.0));
+  return (total * 100).roundToDouble() / 100.0;
+}
+
+int convertirUsdAGs(double precioUsd, int cotizacionUsd) {
+  final bruto = precioUsd * cotizacionUsd;
   final redondeado = ((bruto / 1000.0).round()) * 1000;
-  return redondeado < 5000 ? 5000 : redondeado;
+  return redondeado < 1000 ? 1000 : redondeado;
 }
 
 const List<String> ordenCategoriasPrioridad = [
@@ -36,13 +50,14 @@ const List<String> ordenCategoriasPrioridad = [
 ];
 
 const List<String> marcasDestacadasOrden = [
-  'APPLE',
-  'XIAOMI',
   'SAMSUNG',
+  'XIAOMI',
+  'APPLE',
+  'HONOR',
+  'MOTOROLA',
   'JBL',
   'SONY',
   'NINTENDO',
-  'MOTOROLA',
   'REDRAGON',
   'CORSAIR',
   'ASUS',
@@ -52,9 +67,13 @@ const List<String> marcasDestacadasOrden = [
   'HP',
   'LOGITECH',
   'RAZER',
+  'XBOX',
   'CREALITY',
+  'INTEL',
   'KINGSTON',
   'SANDISK',
+  'MSI',
+  'GIGABYTE',
   'LATTAFA',
   'MAISON ALHAMBRA',
   'ARMAF',
@@ -134,9 +153,9 @@ class ProductoModel {
   final String marca;
   final String categoria;
   final String condicion;
-  final int precioGs;
-  final double? precioUsd;
-  final int? precioAnteriorGs;
+  final double precioUsd;
+  final double? precioAnteriorUsd;
+  final int precioGsLegacy;
   final String imagenUrl;
   final String descripcion;
   final List<VarianteProducto> variantes;
@@ -150,9 +169,9 @@ class ProductoModel {
     this.marca = 'SMART ENERGY',
     required this.categoria,
     required this.condicion,
-    required this.precioGs,
-    this.precioUsd,
-    this.precioAnteriorGs,
+    required this.precioUsd,
+    this.precioAnteriorUsd,
+    this.precioGsLegacy = 0,
     required this.imagenUrl,
     this.descripcion = '',
     required this.variantes,
@@ -162,19 +181,19 @@ class ProductoModel {
 
   int get stockTotal => variantes.fold(0, (sum, v) => sum + v.stock);
 
-  int precioFinalGs(ConfigTienda config) {
-    if (esCatalogoBase && precioUsd != null && precioUsd! > 0) {
-      return calcularPrecioGsDesdeUsd(
-        precioUsd!,
-        config.cotizacionUsd,
-        config.margenPorcentaje,
-      );
+  double precioFinalUsd(ConfigTienda config) {
+    if (esCatalogoBase) {
+      return calcularPrecioUsdConMargen(precioUsd, config.margenPorcentaje);
     }
-    return precioGs;
+    if (precioUsd > 0) return precioUsd;
+    if (precioGsLegacy > 0 && config.cotizacionUsd > 0) {
+      return ((precioGsLegacy / config.cotizacionUsd) * 100).roundToDouble() /
+          100.0;
+    }
+    return 0.0;
   }
 
   ProductoModel conPrecioCalculado(ConfigTienda config) {
-    if (!esCatalogoBase) return this;
     return ProductoModel(
       id: id,
       codigo: codigo,
@@ -182,9 +201,9 @@ class ProductoModel {
       marca: marca,
       categoria: categoria,
       condicion: condicion,
-      precioGs: precioFinalGs(config),
-      precioUsd: precioUsd,
-      precioAnteriorGs: precioAnteriorGs,
+      precioUsd: precioFinalUsd(config),
+      precioAnteriorUsd: precioAnteriorUsd,
+      precioGsLegacy: precioGsLegacy,
       imagenUrl: imagenUrl,
       descripcion: descripcion,
       variantes: variantes,
@@ -203,7 +222,6 @@ class ProductoModel {
       marca: (data['m'] ?? 'OTRAS MARCAS').toString(),
       categoria: (data['c'] ?? 'Otros').toString(),
       condicion: (data['k'] ?? 'Nuevo').toString(),
-      precioGs: calcularPrecioGsDesdeUsd(usd, 7800, 20.0),
       precioUsd: usd,
       imagenUrl: (data['u'] ?? '').toString(),
       descripcion: 'Código #$cod • Disponible para envío a todo el país.',
@@ -217,6 +235,10 @@ class ProductoModel {
 
   factory ProductoModel.fromFirestore(String id, Map<String, dynamic> data) {
     final rawVariantes = (data['variantes'] as List<dynamic>? ?? []);
+    final usd = (data['precio_usd'] as num?)?.toDouble() ?? 0.0;
+    final antUsd = (data['precio_anterior_usd'] as num?)?.toDouble();
+    final gsLegacy = (data['precio_gs'] as num?)?.toInt() ?? 0;
+
     return ProductoModel(
       id: id,
       codigo: (data['codigo'] ?? id.substring(0, id.length > 6 ? 6 : id.length))
@@ -225,9 +247,9 @@ class ProductoModel {
       marca: (data['marca'] ?? 'SMART ENERGY').toString().toUpperCase(),
       categoria: data['categoria'] ?? 'Accesorios y Energía',
       condicion: data['condicion'] ?? 'Nuevo',
-      precioGs: (data['precio_gs'] ?? 0) as int,
-      precioUsd: (data['precio_usd'] as num?)?.toDouble(),
-      precioAnteriorGs: data['precio_anterior_gs'] as int?,
+      precioUsd: usd > 0 ? usd : (gsLegacy > 0 ? gsLegacy / 7800.0 : 0.0),
+      precioAnteriorUsd: antUsd,
+      precioGsLegacy: gsLegacy,
       imagenUrl: data['imagen_url'] ?? '',
       descripcion: data['descripcion'] ?? '',
       variantes: rawVariantes.isNotEmpty
@@ -247,9 +269,8 @@ class ProductoModel {
         'marca': marca.toUpperCase(),
         'categoria': categoria,
         'condicion': condicion,
-        'precio_gs': precioGs,
         'precio_usd': precioUsd,
-        'precio_anterior_gs': precioAnteriorGs,
+        'precio_anterior_usd': precioAnteriorUsd,
         'imagen_url': imagenUrl,
         'descripcion': descripcion,
         'variantes': variantes.map((v) => v.toMap()).toList(),

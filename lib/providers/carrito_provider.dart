@@ -15,7 +15,7 @@ class ItemCarrito {
   String get claveUnica =>
       '${producto.id}_${variante.color}_${variante.capacidad}';
 
-  int get subtotalGs => producto.precioGs * cantidad;
+  double get subtotalUsd => producto.precioUsd * cantidad;
 }
 
 class CarritoProvider extends ChangeNotifier {
@@ -26,8 +26,8 @@ class CarritoProvider extends ChangeNotifier {
   int get cantidadTotal =>
       _items.values.fold(0, (acc, item) => acc + item.cantidad);
 
-  int get totalGs =>
-      _items.values.fold(0, (acc, item) => acc + item.subtotalGs);
+  double get totalUsd =>
+      _items.values.fold(0.0, (acc, item) => acc + item.subtotalUsd);
 
   void agregarProducto(ProductoModel producto, VarianteProducto variante) {
     final key = '${producto.id}_${variante.color}_${variante.capacidad}';

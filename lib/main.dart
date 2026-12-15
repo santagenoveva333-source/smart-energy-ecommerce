@@ -5,6 +5,7 @@ import 'firebase_options.dart';
 import 'providers/carrito_provider.dart';
 import 'screens/admin_screen.dart';
 import 'screens/tienda_screen.dart';
+import 'theme/smart_energy_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,10 +30,7 @@ class SmartEnergyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Smart Energy Store',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF00C853),
-        useMaterial3: true,
-      ),
+      theme: buildSmartEnergyTheme(),
       initialRoute: '/',
       routes: {
         '/': (_) => const TiendaScreen(),

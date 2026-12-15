@@ -97,10 +97,15 @@ class TiendaService {
   Future<String> crearPedido({
     required Map<String, dynamic> cliente,
     required List<ItemCarrito> items,
-    required int subtotalGs,
-    required int costoEnvioGs,
+    required double subtotalUsd,
+    required double costoEnvioUsd,
+    required int cotizacionUsd,
     required String tipoEntrega,
   }) async {
+    final totalUsd =
+        ((subtotalUsd + costoEnvioUsd) * 100).roundToDouble() / 100.0;
+    final totalGs = convertirUsdAGs(totalUsd, cotizacionUsd);
+
     final docRef = await _db.collection('pedidos').add({
       'cliente': cliente,
       'items': items
@@ -113,12 +118,14 @@ class TiendaService {
                 'color': i.variante.color,
                 'capacidad': i.variante.capacidad,
                 'cantidad': i.cantidad,
-                'precio_unitario_gs': i.producto.precioGs,
+                'precio_unitario_usd': i.producto.precioUsd,
               })
           .toList(),
-      'subtotal_gs': subtotalGs,
-      'costo_envio_gs': costoEnvioGs,
-      'total_gs': subtotalGs + costoEnvioGs,
+      'subtotal_usd': subtotalUsd,
+      'costo_envio_usd': costoEnvioUsd,
+      'total_usd': totalUsd,
+      'total_gs': totalGs,
+      'cotizacion_usd': cotizacionUsd,
       'tipo_entrega': tipoEntrega,
       'metodo_pago': 'pendiente_pagopar',
       'estado_pago': 'pendiente',
